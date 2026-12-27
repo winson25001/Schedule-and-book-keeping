@@ -689,6 +689,52 @@
       </div>
     </div>
 
+    <!-- 單次調堂 Modal（不改分類、不改費用、不改剩餘堂數） -->
+    <div id="reschedule-modal" class="hidden fixed inset-0 z-[78] flex flex-col justify-end sm:justify-center sm:items-center">
+      <div class="fixed inset-0 bg-black/55" onclick="closeRescheduleModal()"></div>
+      <div class="relative z-10 w-full max-w-sm mx-auto bg-[#F7F5F0] rounded-t-3xl sm:rounded-3xl border border-[#E6E1D6] shadow-2xl overflow-hidden animate-slide-up">
+        <div class="bg-white px-5 py-3.5 border-b border-[#E6E1D6] flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold text-[#8C7355] tracking-wider">單次調堂</p>
+            <h3 id="reschedule-title" class="text-sm font-bold text-[#2C2A27]">調堂</h3>
+          </div>
+          <button type="button" onclick="closeRescheduleModal()" class="w-7 h-7 rounded-full bg-[#ECE7DC] flex items-center justify-center text-[#5C554C]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form onsubmit="handleSaveReschedule(event)" class="p-4 space-y-3">
+          <input type="hidden" id="resched-schedule-id" value="" />
+          <input type="hidden" id="resched-from-date" value="" />
+          <input type="hidden" id="resched-override-id" value="" />
+          <div class="bg-[#F7F5F0] rounded-xl px-3 py-2 border border-[#E6E1D6] text-[11px] text-[#5C554C]">
+            原日期：<strong id="resched-from-label" class="tabular-nums text-[#2C2A27]"></strong>（保留原有費用、計費與剩餘堂數）
+          </div>
+          <div>
+            <label for="resched-to-date" class="block text-xs font-semibold text-[#7C766E] mb-1">新上課日期 *</label>
+            <input type="date" id="resched-to-date" required class="bg-white border border-[#E6E1D6] rounded-xl px-3 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="resched-start" class="block text-xs font-semibold text-[#7C766E] mb-1">開始時間 *</label>
+              <input type="time" id="resched-start" required class="bg-white border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+            </div>
+            <div>
+              <label for="resched-end" class="block text-xs font-semibold text-[#7C766E] mb-1">結束時間 *</label>
+              <input type="time" id="resched-end" required class="bg-white border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+            </div>
+          </div>
+          <div>
+            <label for="resched-location" class="block text-xs font-semibold text-[#7C766E] mb-1">地點（可選）</label>
+            <input type="text" id="resched-location" placeholder="沿用原地點或填寫補堂地點" class="w-full bg-white border border-[#E6E1D6] rounded-xl px-3 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+          </div>
+          <div class="pt-1 flex items-center gap-2 safe-bottom">
+            <button type="button" id="resched-revert-btn" onclick="revertRescheduleFromModal()" class="hidden px-3.5 py-3 rounded-2xl bg-[#FDF2F0] border border-[#EABEB4] text-[#C84B31] text-xs font-bold shrink-0">還原原時段</button>
+            <button type="submit" class="flex-1 py-3 rounded-2xl bg-[#7F0019] text-white text-sm font-bold shadow-md active:scale-[0.98] transition">確認調堂</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- 橫向 A4 月曆分享 Modal（滿版 7 欄，無右側明細欄） -->
     <div id="cal-share-modal" class="hidden fixed inset-0 z-[75] flex flex-col justify-end sm:justify-center sm:items-center">
       <div class="fixed inset-0 bg-black/60 backdrop-blur-[1px]" onclick="closeCalendarShareModal()"></div>
@@ -1022,6 +1068,106 @@
     }
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
+    // ==================== 調堂覆寫輔助函式 ====================
+    function ensureScheduleReschedules(sched) {
+      if (!Array.isArray(sched.reschedules)) sched.reschedules = [];
+      return sched.reschedules;
+    }
+
+    function getMovedOutOverride(sched, isoDate) {
+      return ensureScheduleReschedules(sched).find(r => r.fromDate === isoDate) || null;
+    }
+
+    function getMovedInOverridesForDate(isoDate, allowedTypesSet = null) {
+      const res = [];
+      for (const s of state.schedules) {
+        if (s.type === 'payment') continue;
+        if (allowedTypesSet && !allowedTypesSet.has(s.type)) continue;
+        for (const r of ensureScheduleReschedules(s)) {
+          if (r.toDate === isoDate) {
+            res.push({ schedule: s, override: r });
+          }
+        }
+      }
+      return res;
+    }
+
+    function getEffectiveEduEntriesForDate(isoDate, allowedTypesSet = null) {
+      const dObj = parseISO(isoDate);
+      if (!dObj) return [];
+      const dow = dObj.getDay();
+      const entries = [];
+
+      // 1. 原排程命中當日（若已調出則保留並標記 struck: true，不計入衝突）
+      for (const s of state.schedules) {
+        if (s.type === 'payment') continue;
+        const baseMatch = s.type === 'event' ? s.date === isoDate : (s.weekdays || []).includes(dow);
+        if (!baseMatch) continue;
+        const movedOut = getMovedOutOverride(s, isoDate);
+        if (movedOut) {
+          if (!allowedTypesSet || allowedTypesSet.has(s.type)) {
+            entries.push({
+              id: `${s.id}__out__${movedOut.id}`,
+              schedule: s,
+              override: movedOut,
+              type: s.type,
+              title: s.title,
+              location: s.location || '',
+              startTime: s.startTime,
+              endTime: s.endTime,
+              billing: s.billing,
+              totalSessions: s.totalSessions,
+              remainingSessions: s.remainingSessions,
+              struck: true,
+              isRescheduledIn: false,
+              movedToDate: movedOut.toDate
+            });
+          }
+        } else {
+          if (!allowedTypesSet || allowedTypesSet.has(s.type)) {
+            entries.push({
+              id: s.id,
+              schedule: s,
+              override: null,
+              type: s.type,
+              title: s.title,
+              location: s.location || '',
+              startTime: s.startTime,
+              endTime: s.endTime,
+              billing: s.billing,
+              totalSessions: s.totalSessions,
+              remainingSessions: s.remainingSessions,
+              struck: false,
+              isRescheduledIn: false,
+              movedToDate: ''
+            });
+          }
+        }
+      }
+
+      // 2. 調入當日的覆寫堂次（顯示最新時間、沿用原分類與圓點）
+      for (const { schedule: s, override: r } of getMovedInOverridesForDate(isoDate, allowedTypesSet)) {
+        entries.push({
+          id: `${s.id}__in__${r.id}`,
+          schedule: s,
+          override: r,
+          type: s.type,
+          title: s.title,
+          location: r.location !== undefined && r.location !== '' ? r.location : (s.location || ''),
+          startTime: r.startTime || s.startTime,
+          endTime: r.endTime || s.endTime,
+          billing: s.billing,
+          totalSessions: s.totalSessions,
+          remainingSessions: s.remainingSessions,
+          struck: false,
+          isRescheduledIn: true,
+          movedFromDate: r.fromDate
+        });
+      }
+
+      return entries.sort((a, b) => timeToMin(a.startTime) - timeToMin(b.startTime));
+    }
+
     function formatMoney(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-HK', { maximumFractionDigits: 2 }); }
     function formatISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function parseISO(str) { if (!str) return null; const p = str.split('-').map(Number); return (p.length === 3 && !p.some(isNaN)) ? new Date(p[0], p[1] - 1, p[2]) : null; }
@@ -1054,17 +1200,18 @@
     function getItemsForDate(isoDate, allowedTypesSet = null) {
       const dObj = parseISO(isoDate);
       if (!dObj) return { edu: [], pay: [], conflicts: [] };
-      const dow = dObj.getDay(), dom = dObj.getDate();
-      const eduAll = state.schedules.filter(s => s.type !== 'payment' && (s.type === 'event' ? s.date === isoDate : (s.weekdays || []).includes(dow)))
-        .sort((a, b) => timeToMin(a.startTime) - timeToMin(b.startTime));
+      const dom = dObj.getDate();
+      const eduAll = getEffectiveEduEntriesForDate(isoDate, null);
+      const activeEdu = eduAll.filter(x => !x.struck);
       const conflicts = [];
-      for (let i = 0; i < eduAll.length; i++) {
-        for (let j = i + 1; j < eduAll.length; j++) {
-          if (doEduOverlap(eduAll[i], eduAll[j])) {
-            const ovS = Math.max(timeToMin(eduAll[i].startTime), timeToMin(eduAll[j].startTime));
-            const ovE = Math.min(timeToMin(eduAll[i].endTime), timeToMin(eduAll[j].endTime));
+      for (let i = 0; i < activeEdu.length; i++) {
+        for (let j = i + 1; j < activeEdu.length; j++) {
+          const a = activeEdu[i], b = activeEdu[j];
+          const sa = timeToMin(a.startTime), ea = timeToMin(a.endTime), sb = timeToMin(b.startTime), eb = timeToMin(b.endTime);
+          if (sa < eb && sb < ea) {
+            const ovS = Math.max(sa, sb), ovE = Math.min(ea, eb);
             const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-            conflicts.push({ a: eduAll[i], b: eduAll[j], overlap: `${fmt(ovS)}–${fmt(ovE)}` });
+            conflicts.push({ a, b, overlap: `${fmt(ovS)}–${fmt(ovE)}` });
           }
         }
       }
@@ -1076,17 +1223,19 @@
     }
 
     function getAllGlobalConflicts() {
-      const list = state.schedules.filter(s => s.type !== 'payment'), res = [];
-      for (let i = 0; i < list.length; i++) {
-        for (let j = i + 1; j < list.length; j++) {
-          const a = list[i], b = list[j];
-          if (doEduOverlap(a, b)) {
-            const ovS = Math.max(timeToMin(a.startTime), timeToMin(b.startTime)), ovE = Math.min(timeToMin(a.endTime), timeToMin(b.endTime));
-            const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-            const dayText = (a.type === 'event' || b.type === 'event') ? (a.type === 'event' ? a.date : b.date)
-              : `逢${(a.weekdays || []).filter(d => (b.weekdays || []).includes(d)).map(d => WEEKDAY_TW[d].slice(2)).join('、')}`;
-            res.push({ a, b, dayText, overlap: `${fmt(ovS)}–${fmt(ovE)}` });
-          }
+      const res = [];
+      const seen = new Set();
+      // 檢查未來/當月 90 天內實際生效的每日堂次衝突（含調堂後的新日期，排除已劃線調出）
+      const base = new Date(calYear, calMonth, 1);
+      for (let offset = -15; offset < 75; offset++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), 1 + offset);
+        const iso = formatISO(d);
+        const { conflicts } = getItemsForDate(iso, null);
+        for (const c of conflicts) {
+          const key = `${iso}|${[c.a.schedule.id, c.b.schedule.id].sort().join('+')}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          res.push({ a: c.a, b: c.b, dayText: `${iso} (${WEEKDAY_TW[d.getDay()].slice(2)})`, overlap: c.overlap });
         }
       }
       return res;
@@ -1170,7 +1319,11 @@
            edu.map(item => {
              const meta = SCHED_META[item.type] || SCHED_META.class;
              const sessTag = item.billing === 'sessions' ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EDF3F0] text-[#5C7C6B]">剩 ${item.remainingSessions}/${item.totalSessions} 堂</span>` : '';
-             return `<div class="bg-white rounded-2xl p-3 border ${cIds.has(item.id) ? 'border-2 border-[#C84B31]' : 'border-[#E6E1D6]'} flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="w-2 h-2 rounded-full ${meta.dot}"></span><p class="text-xs font-bold">${esc(item.title)}</p>${sessTag}</div><p class="text-[11px] text-[#7C766E] mt-0.5 tabular-nums">${item.startTime}–${item.endTime}${item.location ? ` · ${esc(item.location)}` : ''}</p></div><button type="button" onclick="openScheduleModal('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#F7F5F0] border border-[#E6E1D6] text-[#5C554C] shrink-0">編輯</button></div>`;
+             const strikeCls = item.struck ? 'line-through opacity-50' : '';
+             const actionBtn = item.struck
+               ? `<button type="button" onclick="revertReschedule('${item.schedule.id}', '${item.override.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#FDF2F0] border border-[#EABEB4] text-[#C84B31] shrink-0">還原</button>`
+               : `<div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openRescheduleModal('${item.schedule.id}', '${iso}', '${item.override ? item.override.id : ''}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#7F0019] text-white">調堂</button><button type="button" onclick="openScheduleModal('${item.schedule.id}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-[#F7F5F0] border border-[#E6E1D6] text-[#5C554C]">編輯</button></div>`;
+             return `<div class="bg-white rounded-2xl p-3 border ${!item.struck && cIds.has(item.id) ? 'border-2 border-[#C84B31]' : 'border-[#E6E1D6]'} flex items-center justify-between gap-2"><div class="min-w-0 flex-1 ${strikeCls}"><div class="flex flex-wrap items-center gap-1.5"><span class="w-2 h-2 rounded-full ${meta.dot}"></span><p class="text-xs font-bold">${esc(item.title)}</p>${sessTag}</div><p class="text-[11px] text-[#7C766E] mt-0.5 tabular-nums">${item.startTime}–${item.endTime}${item.location ? ` · ${esc(item.location)}` : ''}</p></div>${actionBtn}</div>`;
            }).join(''));
 
       document.getElementById('day-popup-pay-list').innerHTML = pay.length === 0
@@ -1182,6 +1335,76 @@
       document.getElementById('day-popup-modal').classList.remove('hidden');
     }
     function closeDayPopup() { document.getElementById('day-popup-modal').classList.add('hidden'); }
+
+    // ==================== 單次調堂操作 ====================
+    function openRescheduleModal(scheduleId, fromDate, overrideId = '') {
+      const s = state.schedules.find(x => x.id === scheduleId);
+      if (!s) return;
+      const existing = overrideId ? ensureScheduleReschedules(s).find(r => r.id === overrideId) : null;
+      const actualFrom = existing ? existing.fromDate : fromDate;
+      document.getElementById('resched-schedule-id').value = s.id;
+      document.getElementById('resched-from-date').value = actualFrom;
+      document.getElementById('resched-override-id').value = existing ? existing.id : '';
+      document.getElementById('reschedule-title').textContent = `調堂 · ${s.title}`;
+      document.getElementById('resched-from-label').textContent = `${actualFrom} (${s.startTime}–${s.endTime})`;
+      document.getElementById('resched-to-date').value = existing ? existing.toDate : actualFrom;
+      document.getElementById('resched-start').value = existing ? existing.startTime : s.startTime;
+      document.getElementById('resched-end').value = existing ? existing.endTime : s.endTime;
+      document.getElementById('resched-location').value = existing ? (existing.location || '') : (s.location || '');
+      document.getElementById('resched-revert-btn').classList.toggle('hidden', !existing);
+      document.getElementById('reschedule-modal').classList.remove('hidden');
+    }
+
+    function closeRescheduleModal() { document.getElementById('reschedule-modal').classList.add('hidden'); }
+
+    function handleSaveReschedule(e) {
+      e.preventDefault();
+      const scheduleId = document.getElementById('resched-schedule-id').value;
+      const fromDate = document.getElementById('resched-from-date').value;
+      const overrideId = document.getElementById('resched-override-id').value;
+      const toDate = document.getElementById('resched-to-date').value;
+      const startTime = document.getElementById('resched-start').value;
+      const endTime = document.getElementById('resched-end').value;
+      const location = document.getElementById('resched-location').value.trim();
+
+      const s = state.schedules.find(x => x.id === scheduleId);
+      if (!s || !toDate) return;
+      const list = ensureScheduleReschedules(s);
+
+      if (overrideId) {
+        const idx = list.findIndex(r => r.id === overrideId);
+        if (idx !== -1) list[idx] = { ...list[idx], toDate, startTime, endTime, location };
+      } else {
+        list.push({ id: `rs-${Date.now()}`, fromDate, toDate, startTime, endTime, location });
+      }
+
+      saveState();
+      closeRescheduleModal();
+      renderCalendar();
+      if (currentPopupDate) openDayPopup(currentPopupDate);
+      if (activeTab === 'reminders') renderReminders();
+      updateNavReminderDot();
+      showToast(`已調堂至 ${toDate} ${startTime}–${endTime}`);
+    }
+
+    function revertReschedule(scheduleId, overrideId) {
+      const s = state.schedules.find(x => x.id === scheduleId);
+      if (!s) return;
+      s.reschedules = ensureScheduleReschedules(s).filter(r => r.id !== overrideId);
+      saveState();
+      renderCalendar();
+      if (currentPopupDate) openDayPopup(currentPopupDate);
+      if (activeTab === 'reminders') renderReminders();
+      updateNavReminderDot();
+      showToast('已還原原時段', 'info');
+    }
+
+    function revertRescheduleFromModal() {
+      const scheduleId = document.getElementById('resched-schedule-id').value;
+      const overrideId = document.getElementById('resched-override-id').value;
+      closeRescheduleModal();
+      if (scheduleId && overrideId) revertReschedule(scheduleId, overrideId);
+    }
 
     // ==================== 橫向 A4 滿版 7 欄月曆匯出（每格 1/3 槽位、無右側明細欄） ====================
     function openCalendarShareModal() { syncShareTypesWithCurrentFilter(); document.getElementById('cal-share-modal').classList.remove('hidden'); }
@@ -1285,27 +1508,37 @@
         const slotTop = y + 48;
         const slotH = (h - 56) / 3;
         const items = [
-          ...edu.map(it => ({ color: dotColors[it.type] || '#5C7C6B', line1: `${it.startTime}–${it.endTime}`, line2: it.title, line3: it.location || typeLabels[it.type] || '' })),
-          ...pay.map(it => ({ color: '#7F0019', line1: '繳費提醒', line2: it.title, line3: it.linkedSubCategory || CATEGORIES[it.linkedCategory]?.name || '' }))
+          ...edu.map(it => ({ color: dotColors[it.type] || '#5C7C6B', struck: Boolean(it.struck), line1: `${it.startTime}–${it.endTime}`, line2: it.title, line3: it.location || typeLabels[it.type] || '' })),
+          ...pay.map(it => ({ color: '#7F0019', struck: false, line1: '繳費提醒', line2: it.title, line3: it.linkedSubCategory || CATEGORIES[it.linkedCategory]?.name || '' }))
         ];
 
         const maxSlots = Math.min(items.length, 3);
         for (let s = 0; s < maxSlots; s++) {
           const it = items[s];
           const sy = slotTop + s * slotH;
-          ctx.fillStyle = '#FFFFFF';
+          ctx.fillStyle = it.struck ? '#F4F2ED' : '#FFFFFF';
           roundRectPath(ctx, x + 8, sy + 2, w - 16, slotH - 6, 8);
           ctx.fill();
-          ctx.fillStyle = it.color;
+          ctx.fillStyle = it.struck ? '#B8B0A4' : it.color;
           ctx.fillRect(x + 8, sy + 2, 7, slotH - 6);
 
-          ctx.fillStyle = it.color;
+          ctx.fillStyle = it.struck ? '#9E968B' : it.color;
           ctx.font = '700 18px "Inter", "Noto Sans TC", sans-serif';
           ctx.fillText(it.line1, x + 22, sy + 22);
 
-          ctx.fillStyle = '#2C2A27';
+          const titleText = it.line2.length > 15 ? it.line2.slice(0, 15) + '…' : it.line2;
+          ctx.fillStyle = it.struck ? '#9E968B' : '#2C2A27';
           ctx.font = '700 21px "Noto Sans TC", "Inter", sans-serif';
-          ctx.fillText(it.line2.length > 15 ? it.line2.slice(0, 15) + '…' : it.line2, x + 22, sy + 45);
+          ctx.fillText(titleText, x + 22, sy + 45);
+          if (it.struck) {
+            const tw = ctx.measureText(titleText).width;
+            ctx.strokeStyle = '#9E968B';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 22, sy + 38);
+            ctx.lineTo(x + 22 + tw, sy + 38);
+            ctx.stroke();
+          }
 
           if (it.line3) {
             ctx.fillStyle = '#7C766E';
