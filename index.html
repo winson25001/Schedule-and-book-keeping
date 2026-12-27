@@ -374,7 +374,7 @@
             <input type="hidden" id="editing-rule-id" value="" />
             <input type="hidden" id="prefill-schedule-id" value="" />
 
-            <!-- 1. 設定為固定支出（置頂） -->
+            <!-- 1. 設定為固定支出移至最上方 -->
             <div id="recurring-card" class="bg-white rounded-2xl p-4 border border-[#E6E1D6] shadow-sm overflow-hidden">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -421,13 +421,14 @@
                 <div class="grid grid-cols-2 gap-3">
                   <div class="min-w-0">
                     <label for="input-start-date" class="block text-xs font-semibold text-[#7C766E] mb-1">開始日期</label>
-                    <input type="date" id="input-start-date" class="bg-[#F7F5F0] border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-xs font-medium text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+                    <input type="date" id="input-start-date" onchange="checkSyncExpenseConflict()" class="bg-[#F7F5F0] border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-xs font-medium text-[#2C2A27] outline-none focus:border-[#7F0019]" />
                   </div>
                   <div class="min-w-0">
-                    <label for="input-end-date" class="block text-xs font-semibold text-[#7C766E] mb-1">結束日期</label>
-                    <input type="date" id="input-end-date" class="bg-[#F7F5F0] border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-xs font-medium text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+                    <label for="input-end-date" class="block text-xs font-semibold text-[#7C766E] mb-1">結束日期 (可選)</label>
+                    <input type="date" id="input-end-date" onchange="checkSyncExpenseConflict()" class="bg-[#F7F5F0] border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-xs font-medium text-[#2C2A27] outline-none focus:border-[#7F0019]" />
                   </div>
                 </div>
+                <p class="text-[10px] text-[#7C766E]">結束日期可留空，預設持續至手動暫停或刪除為止。</p>
               </div>
             </div>
 
@@ -462,7 +463,7 @@
                 <div id="edu-billing-wrap" class="hidden pt-2 space-y-2">
                   <p class="text-[11px] font-bold text-[#1E7F4B]">教育計費方式</p>
                   <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" id="edu-bill-monthly" onclick="setEduBilling('monthly')" class="py-2 rounded-xl text-[11px] font-bold border-2 border-[#1E7F4B] bg-[#EAF5EF] text-[#1E7F4B] transition">每月收費</button>
+                    <button type="button" id="edu-bill-monthly" onclick="setEduBilling('monthly')" class="py-2 rounded-xl text-[11px] font-bold border-2 border-[#1E7F4B] bg-[#E8F5EE] text-[#1E7F4B] transition">每月收費</button>
                     <button type="button" id="edu-bill-sessions" onclick="setEduBilling('sessions')" class="py-2 rounded-xl text-[11px] font-bold border-2 border-[#E6E1D6] bg-[#F7F5F0] text-[#7C766E] transition">按堂數扣除</button>
                     <button type="button" id="edu-bill-once" onclick="setEduBilling('once')" class="py-2 rounded-xl text-[11px] font-bold border-2 border-[#E6E1D6] bg-[#F7F5F0] text-[#7C766E] transition">單次</button>
                   </div>
@@ -478,7 +479,7 @@
             <div id="sync-to-calendar-card" class="hidden bg-white rounded-2xl p-4 border border-[#C7DBD1] shadow-sm space-y-3 animate-fade-in">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-[#EAF5EF] flex items-center justify-center text-[#1E7F4B] shrink-0">
+                  <div class="w-9 h-9 rounded-xl bg-[#E8F5EE] flex items-center justify-center text-[#1E7F4B] shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                   </div>
                   <div class="min-w-0">
@@ -647,8 +648,8 @@
             <p class="text-xs text-[#7C766E] mt-0.5">記錄日常消費、固定支出與教育同步月曆</p>
           </div>
         </button>
-        <button type="button" onclick="chooseActionSchedule()" class="w-full bg-white hover:bg-[#EAF5EF] active:scale-[0.98] rounded-2xl p-4 border border-[#E6E1D6] flex items-center gap-3.5 text-left shadow-sm transition">
-          <div class="w-12 h-12 rounded-2xl bg-[#EAF5EF] text-[#1E7F4B] flex items-center justify-center shrink-0">
+        <button type="button" onclick="chooseActionSchedule()" class="w-full bg-white hover:bg-[#E8F5EE] active:scale-[0.98] rounded-2xl p-4 border border-[#E6E1D6] flex items-center gap-3.5 text-left shadow-sm transition">
+          <div class="w-12 h-12 rounded-2xl bg-[#E8F5EE] text-[#1E7F4B] flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           </div>
           <div class="min-w-0">
@@ -684,13 +685,13 @@
           </div>
         </div>
         <div class="bg-white border-t border-[#E6E1D6] p-3.5 safe-bottom grid grid-cols-2 gap-2.5 shrink-0">
-          <button type="button" id="day-popup-btn-add-sched" class="py-2.5 rounded-xl bg-[#EAF5EF] border border-[#C7DBD1] text-[#1E7F4B] text-xs font-bold active:scale-95 transition">+ 在這天新增行程</button>
+          <button type="button" id="day-popup-btn-add-sched" class="py-2.5 rounded-xl bg-[#E8F5EE] border border-[#C7DBD1] text-[#1E7F4B] text-xs font-bold active:scale-95 transition">+ 在這天新增行程</button>
           <button type="button" id="day-popup-btn-add-exp" class="py-2.5 rounded-xl bg-[#7F0019] text-white text-xs font-bold active:scale-95 transition">+ 在這天記帳</button>
         </div>
       </div>
     </div>
 
-    <!-- 單次調堂 Modal（不改分類、不改費用、不改剩餘堂數） -->
+    <!-- 單次調堂 Modal -->
     <div id="reschedule-modal" class="hidden fixed inset-0 z-[78] flex flex-col justify-end sm:justify-center sm:items-center">
       <div class="fixed inset-0 bg-black/55" onclick="closeRescheduleModal()"></div>
       <div class="relative z-10 w-full max-w-sm mx-auto bg-[#F7F5F0] rounded-t-3xl sm:rounded-3xl border border-[#E6E1D6] shadow-2xl overflow-hidden animate-slide-up">
@@ -736,7 +737,7 @@
       </div>
     </div>
 
-    <!-- 橫向 A4 月曆分享 Modal（滿版 7 欄，無右側明細欄） -->
+    <!-- 橫向 A4 月曆分享 Modal -->
     <div id="cal-share-modal" class="hidden fixed inset-0 z-[75] flex flex-col justify-end sm:justify-center sm:items-center">
       <div class="fixed inset-0 bg-black/60 backdrop-blur-[1px]" onclick="closeCalendarShareModal()"></div>
       <div class="relative z-10 w-full max-w-lg mx-auto bg-[#F7F5F0] rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col border border-[#E6E1D6] shadow-2xl overflow-hidden animate-slide-up">
@@ -804,7 +805,7 @@
           <div>
             <p class="text-xs font-semibold text-[#7C766E] mb-1.5">項目類型</p>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="sched-type-school" onclick="setScheduleType('school')" class="py-2 rounded-xl text-xs font-bold border-2 border-[#1D5FA7] bg-[#EBF3FA] text-[#1D5FA7]">學校</button>
+              <button type="button" id="sched-type-school" onclick="setScheduleType('school')" class="py-2 rounded-xl text-xs font-bold border-2 border-[#1D5FA7] bg-[#E8F0FA] text-[#1D5FA7]">學校</button>
               <button type="button" id="sched-type-class" onclick="setScheduleType('class')" class="py-2 rounded-xl text-xs font-bold border-2 border-[#E6E1D6] bg-white text-[#7C766E]">興趣班</button>
               <button type="button" id="sched-type-event" onclick="setScheduleType('event')" class="py-2 rounded-xl text-xs font-bold border-2 border-[#E6E1D6] bg-white text-[#7C766E]">一次性活動</button>
               <button type="button" id="sched-type-payment" onclick="setScheduleType('payment')" class="py-2 rounded-xl text-xs font-bold border-2 border-[#E6E1D6] bg-white text-[#7C766E]">繳費提醒</button>
@@ -831,6 +832,16 @@
                 <button type="button" data-day="4" onclick="toggleSchedWeekday(4)" class="sched-day-btn py-2 rounded-lg text-xs font-bold border border-[#E6E1D6] bg-[#F7F5F0] text-[#5C554C]">四</button>
                 <button type="button" data-day="5" onclick="toggleSchedWeekday(5)" class="sched-day-btn py-2 rounded-lg text-xs font-bold border border-[#E6E1D6] bg-[#F7F5F0] text-[#5C554C]">五</button>
                 <button type="button" data-day="6" onclick="toggleSchedWeekday(6)" class="sched-day-btn py-2 rounded-lg text-xs font-bold border border-[#E6E1D6] bg-[#F7F5F0] text-[#5C554C]">六</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 mt-3">
+                <div>
+                  <label for="sched-start-date" class="block text-[11px] font-semibold text-[#7C766E] mb-1">開始日期（可選）</label>
+                  <input type="date" id="sched-start-date" class="bg-[#F7F5F0] border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-xs text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+                </div>
+                <div>
+                  <label for="sched-end-date" class="block text-[11px] font-semibold text-[#7C766E] mb-1">結束日期（可選）</label>
+                  <input type="date" id="sched-end-date" class="bg-[#F7F5F0] border border-[#E6E1D6] rounded-xl px-2.5 py-2 text-xs text-[#2C2A27] outline-none focus:border-[#7F0019]" />
+                </div>
               </div>
             </div>
             <div id="sched-date-wrap" class="hidden">
@@ -971,8 +982,8 @@
 
     const CATEGORIES = {
       housing: { name: '住屋', color: '#7F0019', bg: '#F8ECEE', subCategories: ['按揭', '管理費', '水', '電', '煤氣', '差餉及地租', '其他'], svg: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
-      education: { name: '教育', color: '#1E7F4B', bg: '#EAF5EF', subCategories: ['學校', '興趣班', '書簿／工具', '一次性活動'], svg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
-      transport: { name: '交通', color: '#1D5FA7', bg: '#EBF3FA', subCategories: ['月票／日常車費', '旅行', '其他'], svg: '<rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/>' },
+      education: { name: '教育', color: '#1E7F4B', bg: '#E8F5EE', subCategories: ['學校', '興趣班', '書簿／工具', '一次性活動'], svg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
+      transport: { name: '交通', color: '#1D5FA7', bg: '#E8F0FA', subCategories: ['月票／日常車費', '旅行', '其他'], svg: '<rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/>' },
       food: { name: '餐飲', color: '#B89B72', bg: '#F7F1E8', subCategories: ['外食', '咖啡', '超市／食材'], svg: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>' },
       shopping: { name: '購物', color: '#C08484', bg: '#F8EFEF', subCategories: ['日用品', '服飾', '個人護理', '其他'], svg: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>' },
       medical: { name: '醫療／保險', color: '#5A7D7C', bg: '#EAF1F0', subCategories: [], svg: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 7v6"/><path d="M9 10h6"/>' },
@@ -982,10 +993,10 @@
     const CATEGORY_KEYS = Object.keys(CATEGORIES);
 
     const SCHED_META = {
-      school:  { label: '學校',       color: '#1D5FA7', bg: '#EBF3FA', dot: 'bg-[#1D5FA7]', subCat: '學校' },
-      class:   { label: '興趣班',     color: '#1E7F4B', bg: '#EAF5EF', dot: 'bg-[#1E7F4B]', subCat: '興趣班' },
-      event:   { label: '一次性活動', color: '#C87D28', bg: '#FDF3E7', dot: 'bg-[#C87D28]', subCat: '一次性活動' },
-      payment: { label: '繳費提醒',   color: '#9E1B24', bg: '#FBECEF', dot: 'bg-[#9E1B24]', subCat: '' }
+      school:  { label: '學校',       color: '#1D5FA7', bg: '#E8F0FA', dot: 'bg-[#1D5FA7]', subCat: '學校' },
+      class:   { label: '興趣班',     color: '#1E7F4B', bg: '#E8F5EE', dot: 'bg-[#1E7F4B]', subCat: '興趣班' },
+      event:   { label: '一次性活動', color: '#C87D28', bg: '#FBF2E6', dot: 'bg-[#C87D28]', subCat: '一次性活動' },
+      payment: { label: '繳費提醒',   color: '#9E1B24', bg: '#F9EBEC', dot: 'bg-[#9E1B24]', subCat: '' }
     };
     const WEEKDAY_TW = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -1013,10 +1024,10 @@
           { id: 'r-2', amount: 525, category: 'transport', subCategory: '月票／日常車費', note: '港鐵月票', frequency: 'monthly', startDate: '2026-01-01', endDate: '', active: true }
         ],
         schedules: [
-          { id: 's-1', type: 'school', title: '幼稚園上午班 (K2)', location: '學校校舍', weekdays: [1, 2, 3, 4, 5], date: '', startTime: '09:00', endTime: '12:00', billing: 'monthly', totalSessions: 0, remainingSessions: 0, dueDate: '2027-01-05', linkedCategory: 'education', linkedSubCategory: '學校', linkedExpenseId: '' },
-          { id: 's-2', type: 'class', title: '兒童音樂與鋼琴班', location: '琴行', weekdays: [6], date: '', startTime: '10:00', endTime: '11:00', billing: 'sessions', totalSessions: 8, remainingSessions: 2, dueDate: '2027-01-02', linkedCategory: 'education', linkedSubCategory: '興趣班', linkedExpenseId: '' },
-          { id: 's-3', type: 'class', title: '游泳啟蒙班', location: '體育館', weekdays: [6], date: '', startTime: '10:30', endTime: '11:30', billing: 'sessions', totalSessions: 8, remainingSessions: 6, dueDate: '2027-02-01', linkedCategory: 'education', linkedSubCategory: '興趣班', linkedExpenseId: '' },
-          { id: 's-4', type: 'event', title: '聖誕繪本工作坊', location: '社區中心', weekdays: [], date: '2026-12-28', startTime: '14:00', endTime: '16:00', billing: 'once', totalSessions: 0, remainingSessions: 0, dueDate: '2026-12-28', linkedCategory: 'education', linkedSubCategory: '一次性活動', linkedExpenseId: '' },
+          { id: 's-1', type: 'school', title: '幼稚園上午班 (K2)', location: '學校校舍', weekdays: [1, 2, 3, 4, 5], date: '', startDate: '', endDate: '', startTime: '09:00', endTime: '12:00', billing: 'monthly', totalSessions: 0, remainingSessions: 0, dueDate: '2027-01-05', linkedCategory: 'education', linkedSubCategory: '學校', linkedExpenseId: '' },
+          { id: 's-2', type: 'class', title: '兒童音樂與鋼琴班', location: '琴行', weekdays: [6], date: '', startDate: '', endDate: '', startTime: '10:00', endTime: '11:00', billing: 'sessions', totalSessions: 8, remainingSessions: 2, dueDate: '2027-01-02', linkedCategory: 'education', linkedSubCategory: '興趣班', linkedExpenseId: '' },
+          { id: 's-3', type: 'class', title: '游泳啟蒙班', location: '體育館', weekdays: [6], date: '', startDate: '', endDate: '', startTime: '10:30', endTime: '11:30', billing: 'sessions', totalSessions: 8, remainingSessions: 6, dueDate: '2027-02-01', linkedCategory: 'education', linkedSubCategory: '興趣班', linkedExpenseId: '' },
+          { id: 's-4', type: 'event', title: '聖誕繪本工作坊', location: '社區中心', weekdays: [], date: '2026-12-28', startDate: '', endDate: '', startTime: '14:00', endTime: '16:00', billing: 'once', totalSessions: 0, remainingSessions: 0, dueDate: '2026-12-28', linkedCategory: 'education', linkedSubCategory: '一次性活動', linkedExpenseId: '' },
           { id: 'p-1', type: 'payment', title: '購買港鐵月票', location: '', payRepeat: 'monthly', dayOfMonth: 1, dueDate: '2027-01-01', linkedCategory: 'transport', linkedSubCategory: '月票／日常車費', linkedExpenseId: '' },
           { id: 'p-2', type: 'payment', title: '電費繳費截數', location: '', payRepeat: 'monthly', dayOfMonth: 20, dueDate: '2026-12-20', linkedCategory: 'housing', linkedSubCategory: '電', linkedExpenseId: '' }
         ]
@@ -1093,17 +1104,26 @@
       return res;
     }
 
+    // 判斷某個日程在指定日期 isoDate 是否落在有效的 startDate ~ endDate 區間內
+    function isScheduleActiveOnDate(s, isoDate) {
+      if (s.type === 'event') return s.date === isoDate;
+      const dObj = parseISO(isoDate);
+      if (!dObj) return false;
+      if (!(s.weekdays || []).includes(dObj.getDay())) return false;
+      if (s.startDate && isoDate < s.startDate) return false;
+      if (s.endDate && isoDate > s.endDate) return false;
+      return true;
+    }
+
     function getEffectiveEduEntriesForDate(isoDate, allowedTypesSet = null) {
       const dObj = parseISO(isoDate);
       if (!dObj) return [];
-      const dow = dObj.getDay();
       const entries = [];
 
-      // 1. 原排程命中當日（若已調出則保留並標記 struck: true，不計入衝突）
+      // 1. 原排程命中當日（嚴格檢查 startDate / endDate 區間）
       for (const s of state.schedules) {
         if (s.type === 'payment') continue;
-        const baseMatch = s.type === 'event' ? s.date === isoDate : (s.weekdays || []).includes(dow);
-        if (!baseMatch) continue;
+        if (!isScheduleActiveOnDate(s, isoDate)) continue;
         const movedOut = getMovedOutOverride(s, isoDate);
         if (movedOut) {
           if (!allowedTypesSet || allowedTypesSet.has(s.type)) {
@@ -1146,7 +1166,7 @@
         }
       }
 
-      // 2. 調入當日的覆寫堂次（顯示最新時間、沿用原分類與圓點）
+      // 2. 調入當日的覆寫堂次
       for (const { schedule: s, override: r } of getMovedInOverridesForDate(isoDate, allowedTypesSet)) {
         entries.push({
           id: `${s.id}__in__${r.id}`,
@@ -1193,9 +1213,15 @@
       const sa = timeToMin(a.startTime), ea = timeToMin(a.endTime), sb = timeToMin(b.startTime), eb = timeToMin(b.endTime);
       if (!(sa < eb && sb < ea)) return false;
       if (a.type === 'event' && b.type === 'event') return Boolean(a.date && b.date && a.date === b.date);
-      if (a.type !== 'event' && b.type !== 'event') return (a.weekdays || []).some(d => (b.weekdays || []).includes(d));
-      const ev = a.type === 'event' ? a : b, wk = a.type === 'event' ? b : a, d = parseISO(ev.date);
-      return d ? (wk.weekdays || []).includes(d.getDay()) : false;
+      if (a.type !== 'event' && b.type !== 'event') {
+        if (!(a.weekdays || []).some(d => (b.weekdays || []).includes(d))) return false;
+        // 檢查起訖日期區間是否有重疊（留空代表無限期）
+        if (a.endDate && b.startDate && a.endDate < b.startDate) return false;
+        if (b.endDate && a.startDate && b.endDate < a.startDate) return false;
+        return true;
+      }
+      const ev = a.type === 'event' ? a : b, wk = a.type === 'event' ? b : a;
+      return isScheduleActiveOnDate(wk, ev.date);
     }
 
     function getItemsForDate(isoDate, allowedTypesSet = null) {
@@ -1226,7 +1252,6 @@
     function getAllGlobalConflicts() {
       const res = [];
       const seen = new Set();
-      // 檢查未來/當月 90 天內實際生效的每日堂次衝突（含調堂後的新日期，排除已劃線調出）
       const base = new Date(calYear, calMonth, 1);
       for (let offset = -15; offset < 75; offset++) {
         const d = new Date(base.getFullYear(), base.getMonth(), 1 + offset);
@@ -1271,7 +1296,12 @@
     function resetCalendarTypeFilters() { calSelectedTypes = new Set(['school', 'class', 'event', 'payment']); renderCalendar(); }
 
     function refreshCalendarFilterPills() {
-      const styles = { school: 'border-[#1D5FA7] bg-[#EBF3FA] text-[#1D5FA7]', class: 'border-[#1E7F4B] bg-[#EAF5EF] text-[#1E7F4B]', event: 'border-[#C87D28] bg-[#FDF3E7] text-[#C87D28]', payment: 'border-[#9E1B24] bg-[#FBECEF] text-[#9E1B24]' };
+      const styles = {
+        school:  'border-[#1D5FA7] bg-[#E8F0FA] text-[#1D5FA7]',
+        class:   'border-[#1E7F4B] bg-[#E8F5EE] text-[#1E7F4B]',
+        event:   'border-[#C87D28] bg-[#FBF2E6] text-[#C87D28]',
+        payment: 'border-[#9E1B24] bg-[#F9EBEC] text-[#9E1B24]'
+      };
       ['school', 'class', 'event', 'payment'].forEach(k => {
         const el = document.getElementById(`cal-pill-${k}`);
         el.className = `px-2.5 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-1.5 transition active:scale-95 ${calSelectedTypes.has(k) ? styles[k] : 'border-[#E6E1D6] bg-white text-[#A8A095] opacity-60'}`;
@@ -1319,7 +1349,7 @@
         : (conflicts.map(c => `<div class="bg-[#FDF2F0] border border-[#C84B31] rounded-xl p-2.5 text-[11px] text-[#9B2C17]"><strong>⚠️ 撞期（${c.overlap}）：</strong>「${esc(c.a.title)}」與「${esc(c.b.title)}」重疊</div>`).join('') +
            edu.map(item => {
              const meta = SCHED_META[item.type] || SCHED_META.class;
-             const sessTag = item.billing === 'sessions' ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EAF5EF] text-[#1E7F4B]">剩 ${item.remainingSessions}/${item.totalSessions} 堂</span>` : '';
+             const sessTag = item.billing === 'sessions' ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E8F5EE] text-[#1E7F4B]">剩 ${item.remainingSessions}/${item.totalSessions} 堂</span>` : '';
              const strikeCls = item.struck ? 'line-through opacity-50' : '';
              const actionBtn = item.struck
                ? `<button type="button" onclick="revertReschedule('${item.schedule.id}', '${item.override.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#FDF2F0] border border-[#EABEB4] text-[#C84B31] shrink-0">還原</button>`
@@ -1407,7 +1437,7 @@
       if (scheduleId && overrideId) revertReschedule(scheduleId, overrideId);
     }
 
-    // ==================== 橫向 A4 滿版 7 欄月曆匯出（每格 1/3 槽位、無右側明細欄） ====================
+    // ==================== 橫向 A4 滿版 7 欄月曆匯出 ====================
     function openCalendarShareModal() { syncShareTypesWithCurrentFilter(); document.getElementById('cal-share-modal').classList.remove('hidden'); }
     function closeCalendarShareModal() { document.getElementById('cal-share-modal').classList.add('hidden'); }
     function syncShareTypesWithCurrentFilter() {
@@ -1425,14 +1455,13 @@
 
     function generateCalendarA4Canvas() {
       const canvas = document.getElementById('cal-a4-canvas'), ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height; // 2970 x 2100
+      const W = canvas.width, H = canvas.height;
       const typesSet = getShareSelectedTypesSet();
       const showConflicts = document.getElementById('share-show-conflicts').checked;
 
       ctx.fillStyle = '#F7F5F0';
       ctx.fillRect(0, 0, W, H);
 
-      // 頂部標題列
       ctx.fillStyle = '#7F0019';
       roundRectPath(ctx, 72, 54, W - 144, 128, 26);
       ctx.fill();
@@ -1448,7 +1477,6 @@
       ctx.fillText(`篩選：${activeNames.length ? activeNames.join('、') : '無'}`, W - 122, 128);
       ctx.textAlign = 'left';
 
-      // 滿版 7 欄網格（移除右側明細欄）
       const gx = 72, gy = 212, gw = W - 144, gh = H - 276;
       ctx.fillStyle = '#FFFFFF';
       roundRectPath(ctx, gx, gy, gw, gh, 28);
@@ -1492,7 +1520,6 @@
         ctx.lineWidth = hasConf ? 4 : 2;
         ctx.stroke();
 
-        // 日期數字
         ctx.fillStyle = c === 0 ? '#C84B31' : '#2C2A27';
         ctx.font = '800 30px "Inter", sans-serif';
         ctx.fillText(String(d), x + 14, y + 36);
@@ -1505,7 +1532,6 @@
           ctx.textAlign = 'left';
         }
 
-        // 每格平均分成 3 槽（約 1/3 格高），3 個活動剛好填滿整格
         const slotTop = y + 48;
         const slotH = (h - 56) / 3;
         const items = [
@@ -1576,7 +1602,7 @@
       document.body.appendChild(a); a.click(); a.remove(); showToast('已下載橫向 A4 月曆 PNG');
     }
 
-    // ==================== 分頁 2：提醒（不自動扣款，續費轉跳預填） ====================
+    // ==================== 分頁 2：提醒 ====================
     function getUpcomingDueItems() {
       const today = new Date('2026-12-27T00:00:00'), limit = new Date(today.getTime()); limit.setDate(limit.getDate() + 60);
       return state.schedules.filter(s => (s.type !== 'payment' && s.billing === 'sessions' && Number(s.remainingSessions) <= 2) || (s.dueDate && parseISO(s.dueDate) <= limit))
@@ -1604,8 +1630,11 @@
     function renderReminderCard(item, highlight) {
       const meta = SCHED_META[item.type] || SCHED_META.class;
       const isLow = item.billing === 'sessions' && Number(item.remainingSessions) <= 2;
+      const rangeStr = (item.type !== 'payment' && item.type !== 'event' && (item.startDate || item.endDate))
+        ? ` · ${item.startDate || '不限'} 至 ${item.endDate || '持續'}`
+        : '';
       const timeStr = item.type === 'payment' ? (item.payRepeat === 'monthly' ? `每月 ${item.dayOfMonth} 日` : `指定日期 ${item.dueDate}`)
-        : item.type === 'event' ? `${item.date} ${item.startTime}–${item.endTime}` : `逢${(item.weekdays || []).map(d => WEEKDAY_TW[d].slice(2)).join('、')} ${item.startTime}–${item.endTime}`;
+        : item.type === 'event' ? `${item.date} ${item.startTime}–${item.endTime}` : `逢${(item.weekdays || []).map(d => WEEKDAY_TW[d].slice(2)).join('、')} ${item.startTime}–${item.endTime}${rangeStr}`;
       return `<div class="bg-white rounded-2xl p-3.5 border ${highlight && isLow ? 'border-[#C84B31]' : 'border-[#E6E1D6]'} shadow-sm space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
@@ -1613,14 +1642,14 @@
             <p class="text-[11px] text-[#7C766E] mt-1 tabular-nums">${timeStr}</p>
             <div class="flex flex-wrap gap-1.5 mt-1.5">
               <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background:${meta.bg};color:${meta.color};">${meta.label}</span>
-              ${item.billing === 'sessions' ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isLow ? 'bg-[#FDF2F0] text-[#C84B31]' : 'bg-[#EAF5EF] text-[#1E7F4B]'}">剩 ${item.remainingSessions}/${item.totalSessions} 堂</span>` : ''}
+              ${item.billing === 'sessions' ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isLow ? 'bg-[#FDF2F0] text-[#C84B31]' : 'bg-[#E8F5EE] text-[#1E7F4B]'}">剩 ${item.remainingSessions}/${item.totalSessions} 堂</span>` : ''}
               ${item.dueDate ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#F7F5F0] border border-[#E6E1D6] text-[#5C554C] tabular-nums">${item.dueDate.slice(5)} 到期</span>` : ''}
             </div>
           </div>
           <button type="button" onclick="jumpToExpenseFromReminder('${item.id}')" class="px-3 py-2 rounded-xl bg-[#7F0019] text-white text-[11px] font-bold shrink-0 active:scale-95 transition">續費 / 去記帳</button>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-[#F0ECE2]">
-          <div>${item.billing === 'sessions' ? `<button type="button" onclick="decrementSession('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#EAF5EF] text-[#1E7F4B]">-1 堂</button>` : ''}</div>
+          <div>${item.billing === 'sessions' ? `<button type="button" onclick="decrementSession('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#E8F5EE] text-[#1E7F4B]">-1 堂</button>` : ''}</div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="openScheduleModal('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#F7F5F0] border border-[#E6E1D6] text-[#5C554C]">編輯</button>
             <button type="button" onclick="deleteScheduleItem('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[#FDF2F0] text-[#C84B31]">刪除</button>
@@ -1668,6 +1697,8 @@
         document.getElementById('sched-title').value = s.title || '';
         document.getElementById('sched-location').value = s.location || '';
         selectedSchedWeekdays = [...(s.weekdays || [])]; refreshSchedWeekdayBtns();
+        document.getElementById('sched-start-date').value = s.startDate || '';
+        document.getElementById('sched-end-date').value = s.endDate || '';
         document.getElementById('sched-date').value = s.date || '2026-12-27';
         document.getElementById('sched-start').value = s.startTime || '10:00';
         document.getElementById('sched-end').value = s.endTime || '11:00';
@@ -1686,6 +1717,8 @@
         document.getElementById('sched-title').value = ''; document.getElementById('sched-location').value = '';
         const initDate = defaultDate || '2026-12-27', dObj = parseISO(initDate);
         selectedSchedWeekdays = dObj ? [dObj.getDay()] : [6]; refreshSchedWeekdayBtns();
+        document.getElementById('sched-start-date').value = initDate;
+        document.getElementById('sched-end-date').value = '';
         document.getElementById('sched-date').value = initDate;
         document.getElementById('sched-start').value = '10:00'; document.getElementById('sched-end').value = '11:00';
         document.getElementById('sched-edu-billing').value = 'monthly';
@@ -1702,7 +1735,12 @@
 
     function setScheduleType(t, applyDefaultSync = true) {
       selectedSchedType = t;
-      const sty = { school: 'border-[#1D5FA7] bg-[#EBF3FA] text-[#1D5FA7]', class: 'border-[#1E7F4B] bg-[#EAF5EF] text-[#1E7F4B]', event: 'border-[#C87D28] bg-[#FDF3E7] text-[#C87D28]', payment: 'border-[#9E1B24] bg-[#FBECEF] text-[#9E1B24]' };
+      const sty = {
+        school:  'border-[#1D5FA7] bg-[#E8F0FA] text-[#1D5FA7]',
+        class:   'border-[#1E7F4B] bg-[#E8F5EE] text-[#1E7F4B]',
+        event:   'border-[#C87D28] bg-[#FBF2E6] text-[#C87D28]',
+        payment: 'border-[#9E1B24] bg-[#F9EBEC] text-[#9E1B24]'
+      };
       ['school', 'class', 'event', 'payment'].forEach(k => { document.getElementById(`sched-type-${k}`).className = `py-2 rounded-xl text-xs font-bold border-2 transition ${k === t ? sty[k] : 'border-[#E6E1D6] bg-white text-[#7C766E]'}`; });
       const isPay = t === 'payment', isEvent = t === 'event';
       ['sched-location-wrap', 'sched-edu-time-wrap', 'sched-edu-billing-wrap'].forEach(id => document.getElementById(id).classList.toggle('hidden', isPay));
@@ -1727,7 +1765,16 @@
       const box = document.getElementById('sched-modal-conflict-alert');
       if (selectedSchedType === 'payment') { box.classList.add('hidden'); return; }
       const editId = document.getElementById('sched-id').value;
-      const draft = { id: editId || '__draft__', type: selectedSchedType, weekdays: selectedSchedWeekdays, date: document.getElementById('sched-date').value, startTime: document.getElementById('sched-start').value, endTime: document.getElementById('sched-end').value };
+      const draft = {
+        id: editId || '__draft__',
+        type: selectedSchedType,
+        weekdays: selectedSchedWeekdays,
+        date: document.getElementById('sched-date').value,
+        startDate: selectedSchedType === 'event' ? '' : (document.getElementById('sched-start-date').value || ''),
+        endDate: selectedSchedType === 'event' ? '' : (document.getElementById('sched-end-date').value || ''),
+        startTime: document.getElementById('sched-start').value,
+        endTime: document.getElementById('sched-end').value
+      };
       if (!draft.startTime || !draft.endTime || timeToMin(draft.startTime) >= timeToMin(draft.endTime)) { box.classList.add('hidden'); return; }
       const hits = state.schedules.filter(x => x.id !== editId && doEduOverlap(draft, x));
       if (hits.length > 0) { document.getElementById('sched-modal-conflict-text').innerHTML = hits.map(h => `⚠️ 與「<strong>${esc(h.title)}</strong>（${h.startTime}–${h.endTime}）」重疊`).join('<br/>'); box.classList.remove('hidden'); }
@@ -1738,10 +1785,14 @@
       e.preventDefault();
       const editId = document.getElementById('sched-id').value, title = document.getElementById('sched-title').value.trim(), isPay = selectedSchedType === 'payment';
       if (!isPay && selectedSchedType !== 'event' && selectedSchedWeekdays.length === 0) { showToast('請至少選擇一個重複星期', 'warning'); return; }
+      const sDate = (!isPay && selectedSchedType !== 'event') ? (document.getElementById('sched-start-date').value || '') : '';
+      const eDate = (!isPay && selectedSchedType !== 'event') ? (document.getElementById('sched-end-date').value || '') : '';
+      if (sDate && eDate && eDate < sDate) { showToast('結束日期不可早於開始日期', 'warning'); return; }
       const schedId = editId || `sch-${Date.now()}`, existing = editId ? state.schedules.find(x => x.id === editId) : null;
       const obj = {
         id: schedId, type: selectedSchedType, title, location: isPay ? '' : document.getElementById('sched-location').value.trim(),
         weekdays: isPay || selectedSchedType === 'event' ? [] : [...selectedSchedWeekdays], date: selectedSchedType === 'event' ? document.getElementById('sched-date').value : '',
+        startDate: sDate, endDate: eDate,
         startTime: isPay ? '' : document.getElementById('sched-start').value, endTime: isPay ? '' : document.getElementById('sched-end').value,
         billing: isPay ? 'once' : document.getElementById('sched-edu-billing').value,
         totalSessions: (!isPay && document.getElementById('sched-edu-billing').value === 'sessions') ? (Number(document.getElementById('sched-total-sessions').value) || 8) : 0,
@@ -1750,15 +1801,16 @@
         dueDate: document.getElementById('sched-due-date').value || document.getElementById('sched-date').value || '',
         linkedCategory: isPay ? document.getElementById('sched-linked-cat').value : 'education',
         linkedSubCategory: isPay ? document.getElementById('sched-linked-subcat').value : (SCHED_META[selectedSchedType]?.subCat || ''),
-        linkedExpenseId: existing?.linkedExpenseId || ''
+        linkedExpenseId: existing?.linkedExpenseId || '',
+        reschedules: existing?.reschedules || []
       };
       let syncedMsg = '';
       if (document.getElementById('sched-sync-expense').checked) {
         const amt = safeEval(document.getElementById('sched-sync-amount').value.trim());
         if (amt !== null && amt > 0) {
-          const expDate = obj.date || obj.dueDate || '2026-12-27';
+          const expDate = obj.date || obj.startDate || obj.dueDate || '2026-12-27';
           if (document.getElementById('sched-sync-recurring').checked) {
-            state.recurringRules.push({ id: `r-${Date.now()}`, amount: amt, category: obj.linkedCategory, subCategory: obj.linkedSubCategory, note: title, frequency: 'monthly', startDate: expDate, endDate: '', active: true, linkedScheduleId: schedId });
+            state.recurringRules.push({ id: `r-${Date.now()}`, amount: amt, category: obj.linkedCategory, subCategory: obj.linkedSubCategory, note: title, frequency: 'monthly', startDate: expDate, endDate: eDate, active: true, linkedScheduleId: schedId });
           } else {
             const expId = `e-${Date.now()}`;
             state.expenses.push({ id: expId, amount: amt, category: obj.linkedCategory, subCategory: obj.linkedSubCategory, eduBilling: obj.billing, date: expDate, note: title, linkedScheduleId: schedId });
@@ -1902,7 +1954,7 @@
       if (selectedCategory === 'education') setEduBilling(selectedEduBilling);
     }
     function selectSubCategory(s) { selectedSubCategory = s; renderSubCategorySection(); checkSyncExpenseConflict(); }
-    function setEduBilling(mode) { selectedEduBilling = mode; ['monthly', 'sessions', 'once'].forEach(m => { document.getElementById(`edu-bill-${m}`).className = `py-2 rounded-xl text-[11px] font-bold border-2 transition ${mode === m ? 'border-[#1E7F4B] bg-[#EAF5EF] text-[#1E7F4B]' : 'border-[#E6E1D6] bg-[#F7F5F0] text-[#7C766E]'}`; }); document.getElementById('edu-sessions-input-wrap').classList.toggle('hidden', mode !== 'sessions'); }
+    function setEduBilling(mode) { selectedEduBilling = mode; ['monthly', 'sessions', 'once'].forEach(m => { document.getElementById(`edu-bill-${m}`).className = `py-2 rounded-xl text-[11px] font-bold border-2 transition ${mode === m ? 'border-[#1E7F4B] bg-[#E8F5EE] text-[#1E7F4B]' : 'border-[#E6E1D6] bg-[#F7F5F0] text-[#7C766E]'}`; }); document.getElementById('edu-sessions-input-wrap').classList.toggle('hidden', mode !== 'sessions'); }
 
     function renderSyncExpenseCalendarCard(applyDefault = false) {
       const card = document.getElementById('sync-to-calendar-card'), isEdit = Boolean(document.getElementById('editing-expense-id').value), isEdu = selectedCategory === 'education' && !isEdit;
@@ -1921,7 +1973,19 @@
       const box = document.getElementById('sync-exp-conflict-alert');
       if (selectedCategory !== 'education' || !document.getElementById('sync-expense-to-calendar').checked) { box.classList.add('hidden'); return; }
       const isOnce = selectedSubCategory === '一次性活動';
-      const draft = { id: '__sync_draft__', type: isOnce ? 'event' : (selectedSubCategory === '學校' ? 'school' : 'class'), weekdays: isOnce ? [] : selectedSyncExpWeekdays, date: document.getElementById('input-date').value, startTime: document.getElementById('sync-exp-start').value, endTime: document.getElementById('sync-exp-end').value };
+      const isRec = document.getElementById('input-recurring').checked;
+      const effStart = isRec ? (document.getElementById('input-start-date').value || '') : (document.getElementById('input-date').value || '');
+      const effEnd = isRec ? (document.getElementById('input-end-date').value || '') : '';
+      const draft = {
+        id: '__sync_draft__',
+        type: isOnce ? 'event' : (selectedSubCategory === '學校' ? 'school' : 'class'),
+        weekdays: isOnce ? [] : selectedSyncExpWeekdays,
+        date: document.getElementById('input-date').value,
+        startDate: isOnce ? '' : effStart,
+        endDate: isOnce ? '' : effEnd,
+        startTime: document.getElementById('sync-exp-start').value,
+        endTime: document.getElementById('sync-exp-end').value
+      };
       if (!draft.startTime || !draft.endTime || timeToMin(draft.startTime) >= timeToMin(draft.endTime)) { box.classList.add('hidden'); return; }
       const hits = state.schedules.filter(x => doEduOverlap(draft, x));
       if (hits.length > 0) { box.innerHTML = hits.map(h => `⚠️ 與「<strong>${esc(h.title)}</strong>（${h.startTime}–${h.endTime}）」重疊`).join('<br/>'); box.classList.remove('hidden'); } else box.classList.add('hidden');
@@ -1951,17 +2015,16 @@
     function getMonthlyEquiv(amt, f) { const n = Number(amt) || 0; if (f === 'weekly') return Math.round((n * 52) / 12); if (f === 'every2months') return Math.round((n / 2) * 100) / 100; if (f === 'every3months') return Math.round((n / 3) * 100) / 100; if (f === 'yearly') return Math.round((n / 12) * 100) / 100; return n; }
     function updateRecurringEquiv() { const box = document.getElementById('recurring-equiv-box'); if (!document.getElementById('input-recurring').checked) { box.classList.add('hidden'); return; } const v = safeEval(document.getElementById('input-amount').value.trim()); if (!v || v <= 0) { box.classList.add('hidden'); return; } document.getElementById('recurring-equiv-amount').textContent = `約 HK$ ${formatMoney(getMonthlyEquiv(v, selectedFrequency))} / 月`; box.classList.remove('hidden'); }
     function toggleRecurringSection() {
-      const checked = document.getElementById('input-recurring').checked;
-      document.getElementById('recurring-options').classList.toggle('hidden', !checked);
-      const singleDateWrap = document.getElementById('single-date-wrap');
-      const inputDate = document.getElementById('input-date');
-      const startDate = document.getElementById('input-start-date');
-      const endDate = document.getElementById('input-end-date');
-      if (singleDateWrap) singleDateWrap.classList.toggle('hidden', checked);
-      if (inputDate) inputDate.required = !checked;
-      if (startDate) startDate.required = checked;
-      if (endDate) endDate.required = checked;
+      const on = document.getElementById('input-recurring').checked;
+      document.getElementById('recurring-options').classList.toggle('hidden', !on);
+      const singleWrap = document.getElementById('single-date-wrap');
+      if (singleWrap) singleWrap.classList.toggle('hidden', on);
+      if (on) {
+        const startEl = document.getElementById('input-start-date');
+        if (startEl && !startEl.value) startEl.value = document.getElementById('input-date').value || '2026-12-27';
+      }
       updateRecurringEquiv();
+      checkSyncExpenseConflict();
     }
     function toggleOtherFreqOptions() { const o = document.getElementById('freq-other-options'), a = document.getElementById('freq-other-arrow'), h = o.classList.contains('hidden'); o.classList.toggle('hidden', !h); a.style.transform = h ? 'rotate(180deg)' : 'rotate(0deg)'; }
     function setFrequency(f) {
@@ -1979,7 +2042,9 @@
       document.getElementById('add-page-title').textContent = '新增開支'; document.getElementById('add-page-subtitle').textContent = '支援計算機、子分類與教育同步月曆'; document.getElementById('btn-save-text').textContent = '儲存紀錄';
       document.getElementById('input-amount').value = ''; document.getElementById('calc-preview').classList.add('hidden'); document.getElementById('input-note').value = '';
       const d = defaultDate || '2026-12-27'; document.getElementById('input-date').value = d; document.getElementById('input-start-date').value = d; document.getElementById('input-end-date').value = '';
-      document.getElementById('input-recurring').checked = false; toggleRecurringSection(); document.getElementById('sync-exp-location').value = '';
+      document.getElementById('input-recurring').checked = false; document.getElementById('recurring-options').classList.add('hidden');
+      const singleWrap = document.getElementById('single-date-wrap'); if (singleWrap) singleWrap.classList.remove('hidden');
+      document.getElementById('sync-exp-location').value = '';
       const dObj = parseISO(d); selectedSyncExpWeekdays = dObj ? [dObj.getDay()] : [6];
       selectedCategory = 'food'; selectedSubCategory = '外食'; selectedEduBilling = 'monthly';
       renderCategoryGrid(); renderSubCategorySection(); renderSyncExpenseCalendarCard(true); setFrequency('monthly'); updateRecurringEquiv();
@@ -1989,25 +2054,45 @@
       e.preventDefault();
       const amount = safeEval(document.getElementById('input-amount').value.trim());
       if (!amount || amount <= 0) { showToast('請輸入大於 0 的有效金額', 'warning'); return; }
-      const date = document.getElementById('input-date').value || '2026-12-27', note = document.getElementById('input-note').value.trim() || CATEGORIES[selectedCategory].name;
-      const isRec = document.getElementById('input-recurring').checked, editExpId = document.getElementById('editing-expense-id').value, editRuleId = document.getElementById('editing-rule-id').value;
+      const isRec = document.getElementById('input-recurring').checked;
+      const startDate = isRec ? (document.getElementById('input-start-date').value || '') : '';
+      const endDate = isRec ? (document.getElementById('input-end-date').value || '') : '';
       if (isRec) {
-        const startDate = document.getElementById('input-start-date').value.trim();
-        const endDate = document.getElementById('input-end-date').value.trim();
-        if (!startDate || !endDate) { showToast('請填寫開始日期及結束日期', 'warning'); return; }
-        if (endDate < startDate) { showToast('結束日期不可早於開始日期', 'warning'); return; }
+        if (!startDate) { showToast('固定支出請填寫開始日期', 'warning'); return; }
+        if (endDate && endDate < startDate) { showToast('結束日期不可早於開始日期', 'warning'); return; }
       }
+      const date = isRec ? startDate : (document.getElementById('input-date').value || '2026-12-27');
+      const note = document.getElementById('input-note').value.trim() || CATEGORIES[selectedCategory].name;
+      const editExpId = document.getElementById('editing-expense-id').value, editRuleId = document.getElementById('editing-rule-id').value;
       let syncedSchedId = '';
       if (selectedCategory === 'education' && !editExpId && document.getElementById('sync-expense-to-calendar').checked) {
         const isOnce = selectedSubCategory === '一次性活動';
         if (!isOnce && selectedSyncExpWeekdays.length === 0) { showToast('請至少選擇一個重複星期', 'warning'); return; }
         syncedSchedId = `sch-${Date.now()}`;
         const sess = selectedEduBilling === 'sessions' ? (Number(document.getElementById('input-edu-sessions').value) || 8) : 0;
-        state.schedules.push({ id: syncedSchedId, type: isOnce ? 'event' : (selectedSubCategory === '學校' ? 'school' : 'class'), title: note, location: document.getElementById('sync-exp-location').value.trim(), weekdays: isOnce ? [] : [...selectedSyncExpWeekdays], date: isOnce ? date : '', startTime: document.getElementById('sync-exp-start').value || '10:00', endTime: document.getElementById('sync-exp-end').value || '11:00', billing: selectedEduBilling, totalSessions: sess, remainingSessions: sess, dueDate: date, linkedCategory: 'education', linkedSubCategory: selectedSubCategory, linkedExpenseId: '' });
+        state.schedules.push({
+          id: syncedSchedId,
+          type: isOnce ? 'event' : (selectedSubCategory === '學校' ? 'school' : 'class'),
+          title: note,
+          location: document.getElementById('sync-exp-location').value.trim(),
+          weekdays: isOnce ? [] : [...selectedSyncExpWeekdays],
+          date: isOnce ? date : '',
+          startDate: isOnce ? '' : (isRec ? startDate : date),
+          endDate: isOnce ? '' : (isRec ? endDate : ''),
+          startTime: document.getElementById('sync-exp-start').value || '10:00',
+          endTime: document.getElementById('sync-exp-end').value || '11:00',
+          billing: selectedEduBilling,
+          totalSessions: sess,
+          remainingSessions: sess,
+          dueDate: date,
+          linkedCategory: 'education',
+          linkedSubCategory: selectedSubCategory,
+          linkedExpenseId: '',
+          reschedules: []
+        });
       }
       if (editExpId) { const idx = state.expenses.findIndex(x => x.id === editExpId); if (idx !== -1) state.expenses[idx] = { ...state.expenses[idx], amount, category: selectedCategory, subCategory: selectedSubCategory, date, note }; showToast('已更新支出紀錄'); }
       else if (isRec) {
-        const startDate = document.getElementById('input-start-date').value.trim(), endDate = document.getElementById('input-end-date').value.trim();
         if (editRuleId) { const idx = state.recurringRules.findIndex(x => x.id === editRuleId); if (idx !== -1) state.recurringRules[idx] = { ...state.recurringRules[idx], amount, category: selectedCategory, subCategory: selectedSubCategory, note, frequency: selectedFrequency, startDate, endDate }; showToast('已更新固定規則'); }
         else { state.recurringRules.push({ id: `r-${Date.now()}`, amount, category: selectedCategory, subCategory: selectedSubCategory, note, frequency: selectedFrequency, startDate, endDate, active: true, linkedScheduleId: syncedSchedId }); showToast(syncedSchedId ? '已新增固定規則並同步月曆' : '已新增固定支出規則'); }
       } else {
@@ -2021,7 +2106,22 @@
 
     function editExpense(id) { const e = state.expenses.find(x => x.id === id); if (!e) return; resetExpenseForm(e.date); document.getElementById('editing-expense-id').value = e.id; document.getElementById('recurring-card').classList.add('hidden'); document.getElementById('sync-to-calendar-card').classList.add('hidden'); document.getElementById('add-page-title').textContent = '編輯開支'; document.getElementById('btn-save-text').textContent = '更新紀錄'; document.getElementById('input-amount').value = String(e.amount); document.getElementById('input-note').value = e.note || ''; selectedCategory = e.category; selectedSubCategory = e.subCategory || ''; renderCategoryGrid(); renderSubCategorySection(); switchTab('add'); }
     function deleteExpense(id) { state.expenses = state.expenses.filter(x => x.id !== id); saveState(); renderFinanceOverview(); showToast('已刪除支出', 'info'); }
-    function editRecurringRule(id) { const r = state.recurringRules.find(x => x.id === id); if (!r) return; resetExpenseForm(r.startDate); document.getElementById('editing-rule-id').value = r.id; document.getElementById('sync-to-calendar-card').classList.add('hidden'); document.getElementById('add-page-title').textContent = '編輯固定支出'; document.getElementById('btn-save-text').textContent = '更新固定規則'; document.getElementById('input-amount').value = String(r.amount); document.getElementById('input-note').value = r.note || ''; document.getElementById('input-start-date').value = r.startDate; document.getElementById('input-end-date').value = r.endDate || ''; document.getElementById('input-recurring').checked = true; toggleRecurringSection(); selectedCategory = r.category; selectedSubCategory = r.subCategory || ''; renderCategoryGrid(); renderSubCategorySection(); setFrequency(r.frequency || 'monthly'); updateRecurringEquiv(); switchTab('add'); }
+    function editRecurringRule(id) {
+      const r = state.recurringRules.find(x => x.id === id); if (!r) return;
+      resetExpenseForm(r.startDate);
+      document.getElementById('editing-rule-id').value = r.id;
+      document.getElementById('sync-to-calendar-card').classList.add('hidden');
+      document.getElementById('add-page-title').textContent = '編輯固定支出';
+      document.getElementById('btn-save-text').textContent = '更新固定規則';
+      document.getElementById('input-amount').value = String(r.amount);
+      document.getElementById('input-note').value = r.note || '';
+      document.getElementById('input-start-date').value = r.startDate;
+      document.getElementById('input-end-date').value = r.endDate || '';
+      document.getElementById('input-recurring').checked = true;
+      toggleRecurringSection();
+      selectedCategory = r.category; selectedSubCategory = r.subCategory || '';
+      renderCategoryGrid(); renderSubCategorySection(); setFrequency(r.frequency || 'monthly'); updateRecurringEquiv(); switchTab('add');
+    }
 
     // ==================== 設定、備份與摘要圖 ====================
     function renderSettings() {
